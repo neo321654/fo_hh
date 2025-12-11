@@ -16,6 +16,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
     on<AppSubscriptionChanged>(_onSubscriptionChanged);
     on<AppOnboardingCompleted>(_onOnboardingCompleted);
     on<AppLogout>(_onLogout);
+    on<AppLogoutHandled>(_onLogoutHandled);
   }
 
   Future<void> _onAppStarted(AppStarted event, Emitter<AppState> emit) async {
@@ -87,6 +88,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           status: AppStatus.unauthenticated,
           subscription: null,
           hasCompletedOnboarding: false,
+          justLoggedOut: true,
         ),
       );
       print('🔴 New state emitted: ${state.status}');
@@ -98,9 +100,15 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           status: AppStatus.unauthenticated,
           subscription: null,
           hasCompletedOnboarding: false,
+          justLoggedOut: true,
         ),
       );
       print('🔴 Fallback state emitted after error');
     }
+  }
+
+  void _onLogoutHandled(AppLogoutHandled event, Emitter<AppState> emit) {
+    print('🔴 AppBloc: Logout handled, resetting justLoggedOut flag');
+    emit(state.copyWith(justLoggedOut: false));
   }
 }

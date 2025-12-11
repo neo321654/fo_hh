@@ -28,3 +28,7 @@ class AppOnboardingCompleted extends AppEvent {
 class AppLogout extends AppEvent {
   const AppLogout();
 }
+
+class AppLogoutHandled extends AppEvent {
+  const AppLogoutHandled();
+}

@@ -8,12 +8,14 @@ class AppState extends Equatable {
   final Subscription? subscription;
   final bool hasCompletedOnboarding;
   final String? error;
+  final bool justLoggedOut;
 
   const AppState({
     this.status = AppStatus.initial,
     this.subscription,
     this.hasCompletedOnboarding = false,
     this.error,
+    this.justLoggedOut = false,
   });
 
   bool get isAuthenticated => subscription != null && subscription!.isActive;
@@ -24,6 +26,7 @@ class AppState extends Equatable {
     subscription,
     hasCompletedOnboarding,
     error,
+    justLoggedOut,
   ];
 
   AppState copyWith({
@@ -31,6 +34,7 @@ class AppState extends Equatable {
     Subscription? subscription,
     bool? hasCompletedOnboarding,
     String? error,
+    bool? justLoggedOut,
   }) {
     return AppState(
       status: status ?? this.status,
@@ -38,6 +42,7 @@ class AppState extends Equatable {
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       error: error ?? this.error,
+      justLoggedOut: justLoggedOut ?? this.justLoggedOut,
     );
   }
 }

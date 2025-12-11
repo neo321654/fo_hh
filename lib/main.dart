@@ -70,11 +70,16 @@ class _AppViewState extends State<AppView> {
     return BlocListener<AppBloc, AppState>(
       listener: (context, state) {
         print(
-          '🔴 AppState changed: ${state.status}, isAuthenticated: ${state.isAuthenticated}',
+          '🔴 AppState changed: ${state.status}, isAuthenticated: ${state.isAuthenticated}, justLoggedOut: ${state.justLoggedOut}',
         );
 
         // Handle navigation based on state changes
-        if (state.status == AppStatus.unauthenticated) {
+        if (state.justLoggedOut) {
+          print('🔴 User just logged out, navigating to onboarding');
+          _router.go('/onboarding');
+          // Reset the logout flag after navigation
+          context.read<AppBloc>().add(const AppLogoutHandled());
+        } else if (state.status == AppStatus.unauthenticated) {
           print('🔴 User not authenticated, navigating to onboarding');
           _router.go('/onboarding');
         } else if (state.status == AppStatus.authenticated) {
