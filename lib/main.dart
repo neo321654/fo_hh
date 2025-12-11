@@ -28,8 +28,21 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class AppView extends StatelessWidget {
+class AppView extends StatefulWidget {
   const AppView({super.key});
+
+  @override
+  State<AppView> createState() => _AppViewState();
+}
+
+class _AppViewState extends State<AppView> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _router = AppRouter.createRouter();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,26 +52,14 @@ class AppView extends StatelessWidget {
           'AppState changed: ${state.status}, isAuthenticated: ${state.isAuthenticated}, justLoggedOut: ${state.justLoggedOut}',
         );
 
-        // Handle navigation based on state changes
-        if (state.justLoggedOut) {
-          log.info('User just logged out, navigating to onboarding');
-          context.go('/onboarding');
-          // Reset the logout flag after navigation
-          context.read<AppBloc>().add(const AppLogoutHandled());
-        } else if (state.status == AppStatus.unauthenticated) {
-          log.info('User not authenticated, navigating to onboarding');
-          context.go('/onboarding');
-        } else if (state.status == AppStatus.authenticated) {
-          log.info('User authenticated, navigating to main');
-          context.go('/main');
-        }
-
-        log.info('Navigation handled');
+        // Refresh router when app state changes to trigger redirect
+        _router.refresh();
+        log.info('Router refreshed');
       },
       child: MaterialApp.router(
         title: 'Subscription App',
         theme: AppTheme.lightTheme,
-        routerConfig: AppRouter.router,
+        routerConfig: _router,
         debugShowCheckedModeBanner: false,
       ),
     );
