@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/usecases/check_subscription_status.dart';
 import '../../../domain/usecases/load_subscription.dart';
+import '../../../domain/usecases/clear_subscription.dart';
+import '../../../core/di/injection_container.dart';
 import 'app_event.dart';
 import 'app_state.dart';
 
@@ -66,12 +68,27 @@ class AppBloc extends Bloc<AppEvent, AppState> {
   }
 
   Future<void> _onLogout(AppLogout event, Emitter<AppState> emit) async {
-    emit(
-      state.copyWith(
-        status: AppStatus.unauthenticated,
-        subscription: null,
-        hasCompletedOnboarding: false,
-      ),
-    );
+    try {
+      // Clear subscription from local storage
+      final clearSubscription = sl<ClearSubscription>();
+      await clearSubscription();
+
+      emit(
+        state.copyWith(
+          status: AppStatus.unauthenticated,
+          subscription: null,
+          hasCompletedOnboarding: false,
+        ),
+      );
+    } catch (e) {
+      // Even if clearing fails, still logout from UI
+      emit(
+        state.copyWith(
+          status: AppStatus.unauthenticated,
+          subscription: null,
+          hasCompletedOnboarding: false,
+        ),
+      );
+    }
   }
 }

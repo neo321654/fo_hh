@@ -7,6 +7,7 @@ import '../../domain/repositories/subscription_repository.dart';
 import '../../domain/usecases/check_subscription_status.dart';
 import '../../domain/usecases/load_subscription.dart';
 import '../../domain/usecases/purchase_subscription.dart';
+import '../../domain/usecases/clear_subscription.dart';
 import '../../presentation/bloc/app/app_bloc.dart';
 import '../../presentation/bloc/onboarding/onboarding_bloc.dart';
 import '../../presentation/bloc/paywall/paywall_bloc.dart';
@@ -32,6 +33,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => CheckSubscriptionStatus(sl()));
   sl.registerLazySingleton(() => LoadSubscription(sl()));
   sl.registerLazySingleton(() => PurchaseSubscription(sl()));
+  sl.registerLazySingleton(() => ClearSubscription(sl()));
 
   // BLoC
   sl.registerFactory(() => AppBloc(sl(), sl()));
