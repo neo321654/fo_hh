@@ -30,7 +30,11 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
 
       if (result.success) {
         emit(
-          state.copyWith(status: PaywallStatus.success, isPurchasing: false),
+          state.copyWith(
+            status: PaywallStatus.success,
+            isPurchasing: false,
+            purchasedSubscription: result.subscription,
+          ),
         );
       } else {
         emit(

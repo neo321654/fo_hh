@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import '../../bloc/paywall/paywall_bloc.dart';
 import '../../bloc/paywall/paywall_event.dart';
 import '../../bloc/paywall/paywall_state.dart';
+import '../../bloc/app/app_bloc.dart';
+import '../../bloc/app/app_event.dart';
 import '../../widgets/custom_button.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../domain/entities/subscription.dart';
 import '../../../core/di/injection_container.dart';
+import '../../../core/utils/logger.dart';
 
 class PaywallScreen extends StatelessWidget {
   const PaywallScreen({super.key});
@@ -36,9 +38,13 @@ class PaywallView extends StatelessWidget {
     return Scaffold(
       body: BlocListener<PaywallBloc, PaywallState>(
         listener: (context, state) {
-          if (state.status == PaywallStatus.success) {
-            // Navigate to main screen after successful purchase
-            context.go('/main');
+          if (state.status == PaywallStatus.success &&
+              state.purchasedSubscription != null) {
+            log.info('Purchase successful, notifying AppBloc');
+            // Notify AppBloc about the new subscription
+            context.read<AppBloc>().add(
+              AppSubscriptionChanged(state.purchasedSubscription!),
+            );
           } else if (state.status == PaywallStatus.failure &&
               state.error != null) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -86,10 +92,8 @@ class PaywallView extends StatelessWidget {
                                       isSelected: state.selectedType == type,
                                       onTap: () {
                                         context.read<PaywallBloc>().add(
-                                              PaywallSubscriptionTypeSelected(
-                                                type,
-                                              ),
-                                            );
+                                          PaywallSubscriptionTypeSelected(type),
+                                        );
                                       },
                                     ),
                                   ),
@@ -106,8 +110,8 @@ class PaywallView extends StatelessWidget {
                             isLoading: state.isPurchasing,
                             onPressed: () {
                               context.read<PaywallBloc>().add(
-                                    const PaywallPurchaseRequested(),
-                                  );
+                                const PaywallPurchaseRequested(),
+                              );
                             },
                           );
                         },
