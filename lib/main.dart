@@ -43,39 +43,6 @@ class _AppViewState extends State<AppView> {
     super.initState();
     _router = GoRouter(
       initialLocation: '/onboarding',
-      redirect: (context, state) {
-        final appState = context.read<AppBloc>().state;
-        final location = state.uri.toString();
-
-        print(
-          '🔴 Router redirect: location=$location, appStatus=${appState.status}, isAuthenticated=${appState.isAuthenticated}',
-        );
-
-        // If app is still loading, stay on current route
-        if (appState.status == AppStatus.loading) {
-          print('🔴 App is loading, staying on current route');
-          return null;
-        }
-
-        // Only redirect on initial load, not during navigation
-        if (location == '/onboarding' ||
-            location == '/paywall' ||
-            location == '/main') {
-          print('🔴 On valid route, no redirect needed');
-          return null;
-        }
-
-        // Default redirect for invalid routes
-        if (appState.isAuthenticated) {
-          print('🔴 Invalid route, user authenticated, redirecting to /main');
-          return '/main';
-        } else {
-          print(
-            '🔴 Invalid route, user not authenticated, redirecting to /onboarding',
-          );
-          return '/onboarding';
-        }
-      },
       routes: [
         GoRoute(
           path: '/onboarding',
@@ -107,19 +74,15 @@ class _AppViewState extends State<AppView> {
         );
 
         // Handle navigation based on state changes
-        if (state.status == AppStatus.unauthenticated &&
-            !state.isAuthenticated) {
-          print('🔴 User logged out, navigating to onboarding');
+        if (state.status == AppStatus.unauthenticated) {
+          print('🔴 User not authenticated, navigating to onboarding');
           _router.go('/onboarding');
-        } else if (state.status == AppStatus.authenticated &&
-            state.isAuthenticated) {
+        } else if (state.status == AppStatus.authenticated) {
           print('🔴 User authenticated, navigating to main');
           _router.go('/main');
         }
 
-        // Refresh router when app state changes
-        _router.refresh();
-        print('🔴 Router refreshed');
+        print('🔴 Navigation handled');
       },
       child: MaterialApp.router(
         title: 'Subscription App',
