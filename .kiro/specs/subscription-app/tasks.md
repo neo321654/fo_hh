@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [-] 1. Set up project structure and dependencies
+- [x] 1. Set up project structure and dependencies
   - Configure dependency injection with GetIt
   - Set up routing with GoRouter
   - Create folder structure following clean architecture
@@ -8,13 +8,13 @@
   - _Requirements: 6.1, 6.2, 6.5_
 
 - [ ] 2. Create core domain models and entities
-  - [ ] 2.1 Implement Subscription entity with SubscriptionType enum
+  - [x] 2.1 Implement Subscription entity with SubscriptionType enum
     - Define Subscription class with required properties
     - Create SubscriptionType enum (monthly, annual)
     - Add Equatable implementation for value comparison
     - _Requirements: 2.1, 3.2_
 
-  - [ ] 2.2 Create app state models
+  - [x] 2.2 Create app state models
     - Implement AppState model for global app state
     - Create PaywallState model for subscription selection
     - Add OnboardingState model for onboarding flow
@@ -25,18 +25,18 @@
     - **Validates: Requirements 3.2, 3.4, 4.4**
 
 - [ ] 3. Implement data layer
-  - [ ] 3.1 Create SubscriptionRepository interface
+  - [x] 3.1 Create SubscriptionRepository interface
     - Define abstract repository with CRUD operations
     - Add methods for subscription state management
     - _Requirements: 3.2, 4.4, 4.5_
 
-  - [ ] 3.2 Implement local storage data source
+  - [x] 3.2 Implement local storage data source
     - Create SharedPreferences-based storage implementation
     - Add JSON serialization for subscription data
     - Implement error handling for storage operations
     - _Requirements: 3.4, 4.4, 4.5_
 
-  - [ ] 3.3 Implement concrete SubscriptionRepository
+  - [x] 3.3 Implement concrete SubscriptionRepository
     - Create repository implementation using local storage
     - Add data validation and error handling
     - _Requirements: 3.2, 4.4_
