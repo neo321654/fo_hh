@@ -46,17 +46,17 @@
     - **Validates: Requirements 3.2, 3.4, 4.4**
 
 - [ ] 4. Create use cases for business logic
-  - [ ] 4.1 Implement CheckSubscriptionStatusUseCase
+  - [x] 4.1 Implement CheckSubscriptionStatusUseCase
     - Create use case to check current subscription status
     - Add logic for determining app initial route
     - _Requirements: 4.1, 4.2, 4.3_
 
-  - [ ] 4.2 Implement PurchaseSubscriptionUseCase
+  - [x] 4.2 Implement PurchaseSubscriptionUseCase
     - Create use case for subscription purchase simulation
     - Add subscription data persistence logic
     - _Requirements: 3.1, 3.2, 3.4_
 
-  - [ ] 4.3 Implement LoadSubscriptionUseCase
+  - [x] 4.3 Implement LoadSubscriptionUseCase
     - Create use case for loading subscription from storage
     - Add error handling for corrupted data
     - _Requirements: 4.5_
@@ -66,19 +66,19 @@
     - **Validates: Requirements 4.1, 4.2, 4.3**
 
 - [ ] 5. Implement BLoC state management
-  - [ ] 5.1 Create AppBloc for global state management
+  - [x] 5.1 Create AppBloc for global state management
     - Implement AppBloc with subscription state handling
     - Add events for app initialization and subscription changes
     - Handle navigation logic based on subscription status
     - _Requirements: 4.1, 4.2, 4.3_
 
-  - [ ] 5.2 Create PaywallBloc for subscription selection
+  - [x] 5.2 Create PaywallBloc for subscription selection
     - Implement PaywallBloc with subscription option selection
     - Add purchase simulation logic
     - Handle loading states during purchase
     - _Requirements: 2.3, 3.1, 3.3_
 
-  - [ ] 5.3 Create OnboardingBloc for onboarding flow
+  - [x] 5.3 Create OnboardingBloc for onboarding flow
     - Implement OnboardingBloc with screen navigation
     - Add completion tracking
     - _Requirements: 1.2, 1.3_
