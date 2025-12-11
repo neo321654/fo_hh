@@ -35,10 +35,13 @@ class AppState extends Equatable {
     bool? hasCompletedOnboarding,
     String? error,
     bool? justLoggedOut,
+    bool clearSubscription = false,
   }) {
     return AppState(
       status: status ?? this.status,
-      subscription: subscription ?? this.subscription,
+      subscription: clearSubscription
+          ? null
+          : (subscription ?? this.subscription),
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       error: error ?? this.error,

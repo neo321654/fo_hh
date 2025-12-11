@@ -12,7 +12,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
   final LoadSubscription loadSubscription;
 
   AppBloc(this.checkSubscriptionStatus, this.loadSubscription)
-      : super(const AppState()) {
+    : super(const AppState()) {
     on<AppStarted>(_onAppStarted);
     on<AppSubscriptionChanged>(_onSubscriptionChanged);
     on<AppOnboardingCompleted>(_onOnboardingCompleted);
@@ -88,9 +88,9 @@ class AppBloc extends Bloc<AppEvent, AppState> {
       emit(
         state.copyWith(
           status: AppStatus.unauthenticated,
-          subscription: null,
           hasCompletedOnboarding: false,
           justLoggedOut: true,
+          clearSubscription: true,
         ),
       );
       log.info('New state emitted: ${state.status}');
@@ -100,9 +100,9 @@ class AppBloc extends Bloc<AppEvent, AppState> {
       emit(
         state.copyWith(
           status: AppStatus.unauthenticated,
-          subscription: null,
           hasCompletedOnboarding: false,
           justLoggedOut: true,
+          clearSubscription: true,
         ),
       );
       log.info('Fallback state emitted after error');
