@@ -6,6 +6,8 @@ class ClearSubscription {
   ClearSubscription(this.repository);
 
   Future<void> call() async {
+    print('🔴 ClearSubscription: Starting to clear subscription');
     await repository.clearSubscription();
+    print('🔴 ClearSubscription: Subscription cleared from repository');
   }
 }

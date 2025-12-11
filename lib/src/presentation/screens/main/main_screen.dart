@@ -19,7 +19,9 @@ class MainScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () {
+              print('🔴 Logout button pressed!');
               context.read<AppBloc>().add(const AppLogout());
+              print('🔴 AppLogout event sent to bloc');
             },
           ),
         ],

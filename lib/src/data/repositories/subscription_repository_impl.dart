@@ -30,8 +30,13 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   @override
   Future<void> clearSubscription() async {
     try {
+      print(
+        '🔴 SubscriptionRepository: Clearing subscription from local data source',
+      );
       await localDataSource.clearSubscription();
+      print('🔴 SubscriptionRepository: Subscription cleared successfully');
     } catch (e) {
+      print('🔴 SubscriptionRepository: Error clearing subscription: $e');
       // Log error in production
       rethrow;
     }

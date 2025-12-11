@@ -41,6 +41,10 @@ class SubscriptionLocalDataSourceImpl implements SubscriptionLocalDataSource {
 
   @override
   Future<void> clearSubscription() async {
-    await sharedPreferences.remove(_subscriptionKey);
+    print(
+      '🔴 LocalDataSource: Removing subscription key from SharedPreferences',
+    );
+    final result = await sharedPreferences.remove(_subscriptionKey);
+    print('🔴 LocalDataSource: Subscription key removed, result: $result');
   }
 }

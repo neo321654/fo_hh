@@ -47,13 +47,19 @@ class _AppViewState extends State<AppView> {
         final appState = context.read<AppBloc>().state;
         final location = state.uri.toString();
 
+        print(
+          '🔴 Router redirect: location=$location, appStatus=${appState.status}, isAuthenticated=${appState.isAuthenticated}',
+        );
+
         // If app is still loading, stay on current route
         if (appState.status == AppStatus.loading) {
+          print('🔴 App is loading, staying on current route');
           return null;
         }
 
         // If user is authenticated, redirect to main screen
         if (appState.isAuthenticated && location != '/main') {
+          print('🔴 User authenticated, redirecting to /main');
           return '/main';
         }
 
@@ -61,9 +67,11 @@ class _AppViewState extends State<AppView> {
         if (!appState.isAuthenticated &&
             location != '/onboarding' &&
             location != '/paywall') {
+          print('🔴 User not authenticated, redirecting to /onboarding');
           return '/onboarding';
         }
 
+        print('🔴 No redirect needed');
         return null;
       },
       routes: [
@@ -92,8 +100,12 @@ class _AppViewState extends State<AppView> {
   Widget build(BuildContext context) {
     return BlocListener<AppBloc, AppState>(
       listener: (context, state) {
+        print(
+          '🔴 AppState changed: ${state.status}, isAuthenticated: ${state.isAuthenticated}',
+        );
         // Refresh router when app state changes
         _router.refresh();
+        print('🔴 Router refreshed');
       },
       child: MaterialApp.router(
         title: 'Subscription App',
