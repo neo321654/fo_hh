@@ -57,22 +57,24 @@ class _AppViewState extends State<AppView> {
           return null;
         }
 
-        // If user is authenticated, redirect to main screen
-        if (appState.isAuthenticated && location != '/main') {
-          print('🔴 User authenticated, redirecting to /main');
-          return '/main';
+        // Only redirect on initial load, not during navigation
+        if (location == '/onboarding' ||
+            location == '/paywall' ||
+            location == '/main') {
+          print('🔴 On valid route, no redirect needed');
+          return null;
         }
 
-        // If user is not authenticated and not on onboarding/paywall, redirect to onboarding
-        if (!appState.isAuthenticated &&
-            location != '/onboarding' &&
-            location != '/paywall') {
-          print('🔴 User not authenticated, redirecting to /onboarding');
+        // Default redirect for invalid routes
+        if (appState.isAuthenticated) {
+          print('🔴 Invalid route, user authenticated, redirecting to /main');
+          return '/main';
+        } else {
+          print(
+            '🔴 Invalid route, user not authenticated, redirecting to /onboarding',
+          );
           return '/onboarding';
         }
-
-        print('🔴 No redirect needed');
-        return null;
       },
       routes: [
         GoRoute(
@@ -103,6 +105,18 @@ class _AppViewState extends State<AppView> {
         print(
           '🔴 AppState changed: ${state.status}, isAuthenticated: ${state.isAuthenticated}',
         );
+
+        // Handle navigation based on state changes
+        if (state.status == AppStatus.unauthenticated &&
+            !state.isAuthenticated) {
+          print('🔴 User logged out, navigating to onboarding');
+          _router.go('/onboarding');
+        } else if (state.status == AppStatus.authenticated &&
+            state.isAuthenticated) {
+          print('🔴 User authenticated, navigating to main');
+          _router.go('/main');
+        }
+
         // Refresh router when app state changes
         _router.refresh();
         print('🔴 Router refreshed');
