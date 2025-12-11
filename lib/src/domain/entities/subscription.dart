@@ -1,44 +1,29 @@
 import 'package:equatable/equatable.dart';
 
-enum SubscriptionType { monthly, annual }
+enum SubscriptionType {
+  monthly(
+    price: 299.0,
+    displayPrice: '299 ₽ / месяц',
+    name: 'monthly',
+  ),
+  annual(
+    price: 2990.0,
+    displayPrice: '2990 ₽ / год',
+    name: 'annual',
+  );
 
-extension SubscriptionTypeExtension on SubscriptionType {
-  String get name {
-    switch (this) {
-      case SubscriptionType.monthly:
-        return 'monthly';
-      case SubscriptionType.annual:
-        return 'annual';
-    }
-  }
+  const SubscriptionType({
+    required this.price,
+    required this.displayPrice,
+    required this.name,
+  });
 
-  double get price {
-    switch (this) {
-      case SubscriptionType.monthly:
-        return 299.0;
-      case SubscriptionType.annual:
-        return 2990.0;
-    }
-  }
-
-  String get displayPrice {
-    switch (this) {
-      case SubscriptionType.monthly:
-        return '299 ₽ / месяц';
-      case SubscriptionType.annual:
-        return '2990 ₽ / год';
-    }
-  }
+  final double price;
+  final String displayPrice;
+  final String name;
 
   static SubscriptionType fromString(String value) {
-    switch (value) {
-      case 'monthly':
-        return SubscriptionType.monthly;
-      case 'annual':
-        return SubscriptionType.annual;
-      default:
-        throw ArgumentError('Unknown subscription type: $value');
-    }
+    return values.firstWhere((e) => e.name == value);
   }
 }
 
@@ -89,7 +74,7 @@ class Subscription extends Equatable {
   factory Subscription.fromJson(Map<String, dynamic> json) {
     return Subscription(
       id: json['id'] as String,
-      type: SubscriptionTypeExtension.fromString(json['type'] as String),
+      type: SubscriptionType.fromString(json['type'] as String),
       purchaseDate: DateTime.parse(json['purchaseDate'] as String),
       isActive: json['isActive'] as bool,
       price: (json['price'] as num).toDouble(),

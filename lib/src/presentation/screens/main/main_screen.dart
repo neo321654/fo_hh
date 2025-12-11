@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import '../../../core/utils/logger.dart';
 import '../../bloc/app/app_bloc.dart';
 import '../../bloc/app/app_event.dart';
 import '../../bloc/app/app_state.dart';
@@ -19,9 +21,9 @@ class MainScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () {
-              print('🔴 Logout button pressed!');
+              log.info('Logout button pressed!');
               context.read<AppBloc>().add(const AppLogout());
-              print('🔴 AppLogout event sent to bloc');
+              log.info('AppLogout event sent to bloc');
             },
           ),
         ],
@@ -34,117 +36,17 @@ class MainScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Welcome section
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.primary.withOpacity(0.1),
-                        AppColors.secondary.withOpacity(0.1),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.lightbulb_outline,
-                        size: 48,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        AppStrings.welcomeMessage,
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Получайте персонализированные рекомендации и вдохновение.',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const _WelcomeSection(),
                 const SizedBox(height: 32),
 
                 // Subscription info
                 if (state.subscription != null) ...[
-                  Text(
-                    'Ваша подписка',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColors.success.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AppColors.success.withOpacity(0.3),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.check_circle,
-                          color: AppColors.success,
-                          size: 24,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                state.subscription!.type ==
-                                        SubscriptionType.annual
-                                    ? 'Годовая подписка'
-                                    : 'Месячная подписка',
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      color: AppColors.success,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                              ),
-                              Text(
-                                'Активна с ${_formatDate(state.subscription!.purchaseDate)}',
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const _SubscriptionInfoSection(),
                   const SizedBox(height: 32),
                 ],
 
                 // Content sections
-                Text(
-                  'Контент для подписчиков',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 16),
-
-                // Content cards
-                ...List.generate(
-                  3,
-                  (index) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ContentCard(
-                      title: 'Статья ${index + 1}',
-                      subtitle: 'Интересная статья для подписчиков',
-                      icon: _getIconForIndex(index),
-                    ),
-                  ),
-                ),
+                const _ContentSection(),
               ],
             ),
           );
@@ -152,23 +54,181 @@ class MainScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _formatDate(DateTime date) {
-    return '${date.day}.${date.month.toString().padLeft(2, '0')}.${date.year}';
-  }
+class _WelcomeSection extends StatelessWidget {
+  const _WelcomeSection();
 
-  IconData _getIconForIndex(int index) {
-    switch (index) {
-      case 0:
-        return Icons.article;
-      case 1:
-        return Icons.video_library;
-      case 2:
-        return Icons.headphones;
-      default:
-        return Icons.article;
-    }
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.primary.withAlpha(26),
+            AppColors.secondary.withAlpha(26),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.lightbulb_outline,
+            size: 48,
+            color: AppColors.primary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            AppStrings.welcomeMessage,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Получайте персонализированные рекомендации и вдохновение.',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+class _SubscriptionInfoSection extends StatelessWidget {
+  const _SubscriptionInfoSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AppBloc, AppState>(
+      builder: (context, state) {
+        if (state.subscription == null) {
+          return const SizedBox.shrink();
+        }
+        final subscription = state.subscription!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Ваша подписка',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.success.withAlpha(26),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.success.withAlpha(77),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle,
+                    color: AppColors.success,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          subscription.type == SubscriptionType.annual
+                              ? 'Годовая подписка'
+                              : 'Месячная подписка',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: AppColors.success,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                        ),
+                        Text(
+                          'Активна с ${_formatDate(subscription.purchaseDate)}',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ContentSection extends StatelessWidget {
+  const _ContentSection();
+
+  @override
+  Widget build(BuildContext context) {
+    const contentItems = [
+      _ContentItemData(
+        title: 'Статья 1',
+        subtitle: 'Интересная статья для подписчиков',
+        icon: Icons.article,
+      ),
+      _ContentItemData(
+        title: 'Видео 1',
+        subtitle: 'Посмотрите наше новое видео',
+        icon: Icons.video_library,
+      ),
+      _ContentItemData(
+        title: 'Подкаст 1',
+        subtitle: 'Слушайте наш новый подкаст',
+        icon: Icons.headphones,
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Контент для подписчиков',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 16),
+        ...contentItems.map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ContentCard(
+              title: item.title,
+              subtitle: item.subtitle,
+              icon: item.icon,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ContentItemData {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  const _ContentItemData({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+}
+
+String _formatDate(DateTime date) {
+  return DateFormat('dd.MM.yyyy').format(date);
 }
 
 class ContentCard extends StatelessWidget {
@@ -192,7 +252,7 @@ class ContentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withAlpha(13),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -204,7 +264,7 @@ class ContentCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withAlpha(26),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: AppColors.primary, size: 24),

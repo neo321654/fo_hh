@@ -1,3 +1,4 @@
+import '../../core/utils/logger.dart';
 import '../../domain/entities/subscription.dart';
 import '../../domain/repositories/subscription_repository.dart';
 import '../datasources/subscription_local_datasource.dart';
@@ -11,8 +12,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   Future<Subscription?> getSubscription() async {
     try {
       return await localDataSource.getSubscription();
-    } catch (e) {
-      // Log error in production
+    } catch (e, s) {
+      log.severe('Error getting subscription', e, s);
       return null;
     }
   }
@@ -21,8 +22,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   Future<void> saveSubscription(Subscription subscription) async {
     try {
       await localDataSource.saveSubscription(subscription);
-    } catch (e) {
-      // Log error in production
+    } catch (e, s) {
+      log.severe('Error saving subscription', e, s);
       rethrow;
     }
   }
@@ -30,14 +31,11 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   @override
   Future<void> clearSubscription() async {
     try {
-      print(
-        '🔴 SubscriptionRepository: Clearing subscription from local data source',
-      );
+      log.info('Clearing subscription from local data source');
       await localDataSource.clearSubscription();
-      print('🔴 SubscriptionRepository: Subscription cleared successfully');
-    } catch (e) {
-      print('🔴 SubscriptionRepository: Error clearing subscription: $e');
-      // Log error in production
+      log.info('Subscription cleared successfully');
+    } catch (e, s) {
+      log.severe('Error clearing subscription', e, s);
       rethrow;
     }
   }
@@ -47,8 +45,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     try {
       final subscription = await getSubscription();
       return subscription != null && subscription.isActive;
-    } catch (e) {
-      // Log error in production
+    } catch (e, s) {
+      log.severe('Error checking for active subscription', e, s);
       return false;
     }
   }

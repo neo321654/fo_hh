@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/utils/logger.dart';
 import '../../../domain/usecases/check_subscription_status.dart';
 import '../../../domain/usecases/load_subscription.dart';
 import '../../../domain/usecases/clear_subscription.dart';
@@ -11,7 +12,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
   final LoadSubscription loadSubscription;
 
   AppBloc(this.checkSubscriptionStatus, this.loadSubscription)
-    : super(const AppState()) {
+      : super(const AppState()) {
     on<AppStarted>(_onAppStarted);
     on<AppSubscriptionChanged>(_onSubscriptionChanged);
     on<AppOnboardingCompleted>(_onOnboardingCompleted);
@@ -41,7 +42,8 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, s) {
+      log.severe('Error on AppStarted', e, s);
       emit(
         state.copyWith(status: AppStatus.unauthenticated, error: e.toString()),
       );
@@ -69,20 +71,20 @@ class AppBloc extends Bloc<AppEvent, AppState> {
   }
 
   Future<void> _onLogout(AppLogout event, Emitter<AppState> emit) async {
-    print('🔴 AppBloc: _onLogout called');
-    print(
-      '🔴 Current state before logout: ${state.status}, hasSubscription: ${state.subscription != null}',
+    log.info('Logout called');
+    log.info(
+      'Current state before logout: ${state.status}, hasSubscription: ${state.subscription != null}',
     );
 
     try {
       // Clear subscription from local storage
-      print('🔴 Getting ClearSubscription use case...');
+      log.info('Getting ClearSubscription use case...');
       final clearSubscription = sl<ClearSubscription>();
-      print('🔴 Calling clearSubscription...');
+      log.info('Calling clearSubscription...');
       await clearSubscription();
-      print('🔴 Subscription cleared successfully');
+      log.info('Subscription cleared successfully');
 
-      print('🔴 Emitting unauthenticated state...');
+      log.info('Emitting unauthenticated state...');
       emit(
         state.copyWith(
           status: AppStatus.unauthenticated,
@@ -91,9 +93,9 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           justLoggedOut: true,
         ),
       );
-      print('🔴 New state emitted: ${state.status}');
-    } catch (e) {
-      print('🔴 Error during logout: $e');
+      log.info('New state emitted: ${state.status}');
+    } catch (e, s) {
+      log.severe('Error during logout', e, s);
       // Even if clearing fails, still logout from UI
       emit(
         state.copyWith(
@@ -103,12 +105,12 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           justLoggedOut: true,
         ),
       );
-      print('🔴 Fallback state emitted after error');
+      log.info('Fallback state emitted after error');
     }
   }
 
   void _onLogoutHandled(AppLogoutHandled event, Emitter<AppState> emit) {
-    print('🔴 AppBloc: Logout handled, resetting justLoggedOut flag');
+    log.info('Logout handled, resetting justLoggedOut flag');
     emit(state.copyWith(justLoggedOut: false));
   }
 }

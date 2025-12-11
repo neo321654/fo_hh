@@ -1,3 +1,4 @@
+import '../../core/utils/logger.dart';
 import '../repositories/subscription_repository.dart';
 
 class ClearSubscription {
@@ -6,8 +7,8 @@ class ClearSubscription {
   ClearSubscription(this.repository);
 
   Future<void> call() async {
-    print('🔴 ClearSubscription: Starting to clear subscription');
+    log.info('Starting to clear subscription');
     await repository.clearSubscription();
-    print('🔴 ClearSubscription: Subscription cleared from repository');
+    log.info('Subscription cleared from repository');
   }
 }

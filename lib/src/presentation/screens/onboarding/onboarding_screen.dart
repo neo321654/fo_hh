@@ -20,6 +20,18 @@ class OnboardingScreen extends StatelessWidget {
   }
 }
 
+class _OnboardingPageData {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  const _OnboardingPageData({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+}
+
 class OnboardingView extends StatefulWidget {
   const OnboardingView({super.key});
 
@@ -29,6 +41,19 @@ class OnboardingView extends StatefulWidget {
 
 class _OnboardingViewState extends State<OnboardingView> {
   final PageController _pageController = PageController();
+
+  final _pages = const [
+    _OnboardingPageData(
+      title: AppStrings.onboardingTitle1,
+      subtitle: AppStrings.onboardingSubtitle1,
+      icon: Icons.explore,
+    ),
+    _OnboardingPageData(
+      title: AppStrings.onboardingTitle2,
+      subtitle: AppStrings.onboardingSubtitle2,
+      icon: Icons.lightbulb_outline,
+    ),
+  ];
 
   @override
   void dispose() {
@@ -49,25 +74,22 @@ class _OnboardingViewState extends State<OnboardingView> {
           child: Column(
             children: [
               Expanded(
-                child: PageView(
+                child: PageView.builder(
                   controller: _pageController,
+                  itemCount: _pages.length,
                   onPageChanged: (page) {
                     context.read<OnboardingBloc>().add(
-                      OnboardingPageChanged(page),
+                          OnboardingPageChanged(page),
+                        );
+                  },
+                  itemBuilder: (context, index) {
+                    final page = _pages[index];
+                    return OnboardingPage(
+                      title: page.title,
+                      subtitle: page.subtitle,
+                      icon: page.icon,
                     );
                   },
-                  children: const [
-                    OnboardingPage(
-                      title: AppStrings.onboardingTitle1,
-                      subtitle: AppStrings.onboardingSubtitle1,
-                      icon: Icons.explore,
-                    ),
-                    OnboardingPage(
-                      title: AppStrings.onboardingTitle2,
-                      subtitle: AppStrings.onboardingSubtitle2,
-                      icon: Icons.lightbulb_outline,
-                    ),
-                  ],
                 ),
               ),
               Padding(
@@ -79,7 +101,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
-                            2,
+                            _pages.length,
                             (index) => Container(
                               margin: const EdgeInsets.symmetric(horizontal: 4),
                               width: 8,
@@ -88,7 +110,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                                 shape: BoxShape.circle,
                                 color: state.currentPage == index
                                     ? AppColors.primary
-                                    : AppColors.textSecondary.withOpacity(0.3),
+                                    : AppColors.textSecondary.withAlpha(77),
                               ),
                             ),
                           ),
@@ -98,7 +120,8 @@ class _OnboardingViewState extends State<OnboardingView> {
                     const SizedBox(height: 24),
                     BlocBuilder<OnboardingBloc, OnboardingState>(
                       builder: (context, state) {
-                        final isLastPage = state.currentPage == 1;
+                        final isLastPage =
+                            state.currentPage == _pages.length - 1;
                         return CustomButton(
                           text: isLastPage
                               ? AppStrings.startButton
@@ -106,12 +129,12 @@ class _OnboardingViewState extends State<OnboardingView> {
                           onPressed: () {
                             if (isLastPage) {
                               context.read<OnboardingBloc>().add(
-                                const OnboardingCompleted(),
-                              );
+                                    const OnboardingCompleted(),
+                                  );
                             } else {
                               context.read<OnboardingBloc>().add(
-                                const OnboardingNextPage(),
-                              );
+                                    const OnboardingNextPage(),
+                                  );
                               _pageController.nextPage(
                                 duration: const Duration(milliseconds: 300),
                                 curve: Curves.easeInOut,
@@ -155,7 +178,7 @@ class OnboardingPage extends StatelessWidget {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withAlpha(26),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 60, color: AppColors.primary),

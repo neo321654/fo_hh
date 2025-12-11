@@ -27,6 +27,12 @@ class PaywallView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const benefits = [
+      AppStrings.benefit1,
+      AppStrings.benefit2,
+      AppStrings.benefit3,
+    ];
+
     return Scaffold(
       body: BlocListener<PaywallBloc, PaywallState>(
         listener: (context, state) {
@@ -62,13 +68,7 @@ class PaywallView extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 // Benefits list
-                const Column(
-                  children: [
-                    BenefitItem(text: AppStrings.benefit1),
-                    BenefitItem(text: AppStrings.benefit2),
-                    BenefitItem(text: AppStrings.benefit3),
-                  ],
-                ),
+                for (final benefit in benefits) BenefitItem(text: benefit),
                 const SizedBox(height: 40),
                 // Subscription options
                 Expanded(
@@ -77,35 +77,24 @@ class PaywallView extends StatelessWidget {
                       BlocBuilder<PaywallBloc, PaywallState>(
                         builder: (context, state) {
                           return Column(
-                            children: [
-                              SubscriptionCard(
-                                type: SubscriptionType.annual,
-                                isSelected:
-                                    state.selectedType ==
-                                    SubscriptionType.annual,
-                                onTap: () {
-                                  context.read<PaywallBloc>().add(
-                                    const PaywallSubscriptionTypeSelected(
-                                      SubscriptionType.annual,
+                            children: SubscriptionType.values
+                                .map(
+                                  (type) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 16),
+                                    child: SubscriptionCard(
+                                      type: type,
+                                      isSelected: state.selectedType == type,
+                                      onTap: () {
+                                        context.read<PaywallBloc>().add(
+                                              PaywallSubscriptionTypeSelected(
+                                                type,
+                                              ),
+                                            );
+                                      },
                                     ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 16),
-                              SubscriptionCard(
-                                type: SubscriptionType.monthly,
-                                isSelected:
-                                    state.selectedType ==
-                                    SubscriptionType.monthly,
-                                onTap: () {
-                                  context.read<PaywallBloc>().add(
-                                    const PaywallSubscriptionTypeSelected(
-                                      SubscriptionType.monthly,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
+                                  ),
+                                )
+                                .toList(),
                           );
                         },
                       ),
@@ -117,8 +106,8 @@ class PaywallView extends StatelessWidget {
                             isLoading: state.isPurchasing,
                             onPressed: () {
                               context.read<PaywallBloc>().add(
-                                const PaywallPurchaseRequested(),
-                              );
+                                    const PaywallPurchaseRequested(),
+                                  );
                             },
                           );
                         },
@@ -169,8 +158,6 @@ class SubscriptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAnnual = type == SubscriptionType.annual;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -181,7 +168,7 @@ class SubscriptionCard extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : AppColors.textSecondary.withOpacity(0.2),
+                : AppColors.textSecondary.withAlpha(51),
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -212,12 +199,12 @@ class SubscriptionCard extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        isAnnual
+                        type == SubscriptionType.annual
                             ? AppStrings.annualPlan
                             : AppStrings.monthlyPlan,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      if (isAnnual) ...[
+                      if (type == SubscriptionType.annual) ...[
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(

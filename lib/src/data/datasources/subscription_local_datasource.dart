@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/utils/logger.dart';
 import '../../domain/entities/subscription.dart';
 
 abstract class SubscriptionLocalDataSource {
@@ -25,7 +26,8 @@ class SubscriptionLocalDataSourceImpl implements SubscriptionLocalDataSource {
         return Subscription.fromJson(subscriptionJson);
       }
       return null;
-    } catch (e) {
+    } catch (e, s) {
+      log.severe('Error parsing subscription data, clearing...', e, s);
       // If there's an error parsing the data, clear it and return null
       await clearSubscription();
       return null;
@@ -41,10 +43,8 @@ class SubscriptionLocalDataSourceImpl implements SubscriptionLocalDataSource {
 
   @override
   Future<void> clearSubscription() async {
-    print(
-      '🔴 LocalDataSource: Removing subscription key from SharedPreferences',
-    );
+    log.info('Removing subscription key from SharedPreferences');
     final result = await sharedPreferences.remove(_subscriptionKey);
-    print('🔴 LocalDataSource: Subscription key removed, result: $result');
+    log.info('Subscription key removed, result: $result');
   }
 }
